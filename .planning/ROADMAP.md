@@ -38,7 +38,7 @@ Slipdf v1.0 moves from platform foundation to a production-ready Phase 1 PDF edi
 **Plans**: TBD
 
 Plans:
-- [ ] 01-01: Set up repository structure, app shells, and local orchestration
+- [x] 01-01: Set up repository structure, app shells, and local orchestration
 - [ ] 01-02: Implement shared storage, API, and service abstractions
 - [ ] 01-03: Establish CI, linting, typing, and test runner workflow
 
