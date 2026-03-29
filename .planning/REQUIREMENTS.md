@@ -108,58 +108,58 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PLAT-01 | Phase TBD | Pending |
-| PLAT-02 | Phase TBD | Pending |
-| PLAT-03 | Phase TBD | Pending |
-| PLAT-04 | Phase TBD | Pending |
-| PLAT-05 | Phase TBD | Pending |
-| PLAT-06 | Phase TBD | Pending |
-| FILE-01 | Phase TBD | Pending |
-| FILE-02 | Phase TBD | Pending |
-| FILE-03 | Phase TBD | Pending |
-| FILE-04 | Phase TBD | Pending |
-| FILE-05 | Phase TBD | Pending |
-| FILE-06 | Phase TBD | Pending |
-| VIEW-01 | Phase TBD | Pending |
-| VIEW-02 | Phase TBD | Pending |
-| VIEW-03 | Phase TBD | Pending |
-| VIEW-04 | Phase TBD | Pending |
-| VIEW-05 | Phase TBD | Pending |
-| PAGE-01 | Phase TBD | Pending |
-| PAGE-02 | Phase TBD | Pending |
-| PAGE-03 | Phase TBD | Pending |
-| PAGE-04 | Phase TBD | Pending |
-| PAGE-05 | Phase TBD | Pending |
-| PAGE-06 | Phase TBD | Pending |
-| ANNO-01 | Phase TBD | Pending |
-| ANNO-02 | Phase TBD | Pending |
-| ANNO-03 | Phase TBD | Pending |
-| ANNO-04 | Phase TBD | Pending |
-| SERV-01 | Phase TBD | Pending |
-| SERV-02 | Phase TBD | Pending |
-| SERV-03 | Phase TBD | Pending |
-| SERV-04 | Phase TBD | Pending |
-| SERV-05 | Phase TBD | Pending |
-| SERV-06 | Phase TBD | Pending |
-| EDIT-01 | Phase TBD | Pending |
-| EDIT-02 | Phase TBD | Pending |
-| EDIT-03 | Phase TBD | Pending |
-| EDIT-04 | Phase TBD | Pending |
-| EDIT-05 | Phase TBD | Pending |
-| EDIT-06 | Phase TBD | Pending |
-| EDIT-07 | Phase TBD | Pending |
-| EDIT-08 | Phase TBD | Pending |
-| QUAL-01 | Phase TBD | Pending |
-| QUAL-02 | Phase TBD | Pending |
-| QUAL-03 | Phase TBD | Pending |
-| QUAL-04 | Phase TBD | Pending |
-| QUAL-05 | Phase TBD | Pending |
-| QUAL-06 | Phase TBD | Pending |
+| PLAT-01 | Phase 1 | Pending |
+| PLAT-02 | Phase 1 | Pending |
+| PLAT-03 | Phase 1 | Pending |
+| PLAT-04 | Phase 1 | Pending |
+| PLAT-05 | Phase 1 | Pending |
+| PLAT-06 | Phase 1 | Pending |
+| FILE-01 | Phase 2 | Pending |
+| FILE-02 | Phase 2 | Pending |
+| FILE-03 | Phase 2 | Pending |
+| FILE-04 | Phase 2 | Pending |
+| FILE-05 | Phase 2 | Pending |
+| FILE-06 | Phase 2 | Pending |
+| VIEW-01 | Phase 2 | Pending |
+| VIEW-02 | Phase 2 | Pending |
+| VIEW-03 | Phase 2 | Pending |
+| VIEW-04 | Phase 2 | Pending |
+| VIEW-05 | Phase 2 | Pending |
+| PAGE-01 | Phase 3 | Pending |
+| PAGE-02 | Phase 3 | Pending |
+| PAGE-03 | Phase 3 | Pending |
+| PAGE-04 | Phase 3 | Pending |
+| PAGE-05 | Phase 3 | Pending |
+| PAGE-06 | Phase 3 | Pending |
+| ANNO-01 | Phase 4 | Pending |
+| ANNO-02 | Phase 4 | Pending |
+| ANNO-03 | Phase 4 | Pending |
+| ANNO-04 | Phase 4 | Pending |
+| SERV-01 | Phase 5 | Pending |
+| SERV-02 | Phase 5 | Pending |
+| SERV-03 | Phase 5 | Pending |
+| SERV-04 | Phase 5 | Pending |
+| SERV-05 | Phase 5 | Pending |
+| SERV-06 | Phase 5 | Pending |
+| EDIT-01 | Phase 6 | Pending |
+| EDIT-02 | Phase 6 | Pending |
+| EDIT-03 | Phase 6 | Pending |
+| EDIT-04 | Phase 6 | Pending |
+| EDIT-05 | Phase 6 | Pending |
+| EDIT-06 | Phase 6 | Pending |
+| EDIT-07 | Phase 6 | Pending |
+| EDIT-08 | Phase 6 | Pending |
+| QUAL-01 | Phase 7 | Pending |
+| QUAL-02 | Phase 7 | Pending |
+| QUAL-03 | Phase 7 | Pending |
+| QUAL-04 | Phase 7 | Pending |
+| QUAL-05 | Phase 7 | Pending |
+| QUAL-06 | Phase 7 | Pending |
 
 **Coverage:**
 - v1 requirements: 46 total
-- Mapped to phases: 0
-- Unmapped: 46 ⚠️
+- Mapped to phases: 46
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-29*
