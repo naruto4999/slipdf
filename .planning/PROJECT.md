@@ -12,11 +12,10 @@ Users can edit PDFs quickly in the browser without sign-up friction, upload dela
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ Build the Phase 0 platform foundation: monorepo structure, Next.js frontend, Django Ninja backend, Celery/Redis, storage abstraction, CI/CD, and local-first development environment. — Validated in Phase 1: Foundation Workspace
 
 ### Active
 
-- [ ] Build the Phase 0 platform foundation: monorepo structure, Next.js frontend, Django Ninja backend, Celery/Redis, storage abstraction, CI/CD, and local-first development environment.
 - [ ] Build the Phase 1 browser-based PDF editor covering core client-side operations, server-side heavy operations, and a responsive editing experience aligned to the PRD.
 - [ ] Preserve the product promise of zero required sign-up, privacy-first processing, tasteful monetization constraints, and senior-level engineering quality with strong automated test coverage.
 
@@ -53,6 +52,8 @@ The PRD is the source of truth for product scope, technology choices, non-functi
 | Initialize planning around Phase 0 + Phase 1 | The product needs both foundation work and the first editor release in the initial roadmap | — Pending |
 | Defer deployment execution | The immediate goal is to build the product correctly before spending effort on rollout | — Pending |
 | Keep deployment-agnostic architecture from day one | The PRD requires seamless movement from laptop to VPS/cloud without code changes | — Pending |
+| Keep frontend and backend as separate top-level apps with a lean repo root | Phase 1 discussion locked the PRD-exact split and avoided premature shared-package structure | ✓ Good |
+| Use native app processes with Docker-managed PostgreSQL and Redis for local development | This preserves fast iteration while keeping a consistent dependency baseline and documented worker startup path | ✓ Good |
 
 ## Evolution
 
@@ -72,4 +73,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-29 after initialization*
+*Last updated: 2026-03-29 after Phase 1 completion*

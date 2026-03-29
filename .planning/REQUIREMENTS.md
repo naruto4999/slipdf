@@ -9,10 +9,10 @@
 
 - [x] **PLAT-01**: Maintainer can run the Next.js frontend and Django backend locally from one documented workspace setup.
 - [x] **PLAT-02**: Maintainer can run PostgreSQL, Redis, and Celery locally as part of the documented development workflow.
-- [ ] **PLAT-03**: Backend stores files through an injected storage abstraction that supports local disk now and a remote backend later without business-logic changes.
-- [ ] **PLAT-04**: Frontend and backend code are organized so additional tool families can be added later without changing the existing PDF tool core.
-- [ ] **PLAT-05**: CI blocks merges when linting, type checks, unit tests, integration tests, or E2E tests fail.
-- [ ] **PLAT-06**: The app exposes a typed API boundary for server-side PDF operations and job polling.
+- [x] **PLAT-03**: Backend stores files through an injected storage abstraction that supports local disk now and a remote backend later without business-logic changes.
+- [x] **PLAT-04**: Frontend and backend code are organized so additional tool families can be added later without changing the existing PDF tool core.
+- [x] **PLAT-05**: CI blocks merges when linting, type checks, unit tests, integration tests, or E2E tests fail.
+- [x] **PLAT-06**: The app exposes a typed API boundary for server-side PDF operations and job polling.
 
 ### File Intake
 
@@ -110,10 +110,10 @@
 |-------------|-------|--------|
 | PLAT-01 | Phase 1 | Complete |
 | PLAT-02 | Phase 1 | Complete |
-| PLAT-03 | Phase 1 | Pending |
-| PLAT-04 | Phase 1 | Pending |
-| PLAT-05 | Phase 1 | Pending |
-| PLAT-06 | Phase 1 | Pending |
+| PLAT-03 | Phase 1 | Complete |
+| PLAT-04 | Phase 1 | Complete |
+| PLAT-05 | Phase 1 | Complete |
+| PLAT-06 | Phase 1 | Complete |
 | FILE-01 | Phase 2 | Pending |
 | FILE-02 | Phase 2 | Pending |
 | FILE-03 | Phase 2 | Pending |
