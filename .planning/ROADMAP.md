@@ -57,12 +57,12 @@ Plans:
   1. A user can open one or more PDFs locally and get immediate validation feedback before editing begins.
   2. Rendered pages, zoom, and navigation remain stable across desktop, tablet, and core phone layouts.
   3. Browser-safe vs server-assisted routing is explicit to the user when size or capability limits are hit.
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 02-01: Build file intake, validation, and local session bootstrap
-- [ ] 02-02: Implement rendering, navigation, thumbnails, and responsive viewing shell
-- [ ] 02-03: Add browser-versus-server routing decisions and user messaging
+- [ ] 02-01-PLAN.md — Build file intake, validation, and local session bootstrap
+- [ ] 02-02-PLAN.md — Implement rendering, navigation, thumbnails, and responsive viewing shell
+- [ ] 02-03-PLAN.md — Add browser-versus-server routing decisions and user messaging
 
 ### Phase 3: Structural Editing
 **Goal**: Deliver the core in-browser page manipulation workflows and export path that define Slipdf's primary utility.
