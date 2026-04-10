@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { IntakeSurface } from "@/components/intake/intake-surface";
 import { PdfSession, StagingEntry, RejectionReason } from "@/lib/pdf/types";
 import { bootstrapSession } from "@/lib/pdf/session";
@@ -8,6 +9,21 @@ import { ViewerShell } from "@/components/viewer/viewer-shell";
 
 export default function HomePage() {
   const [session, setSession] = useState<PdfSession | null>(null);
+  const router = useRouter();
+
+  // Watch for session changes and route if needed
+  useEffect(() => {
+    if (session?.routingStatus === "server_assisted_required" || session?.routingStatus === "unsupported_client_flow") {
+      // In a real app, you might want to wait for the user to click something, 
+      // but for this plan we'll assume navigation is the path.
+      // However, we still want to show the viewer for single_view if it's borderline,
+      // but if bootstrapSession set it to server_assisted_required for a single file,
+      // that file is too big to even try rendering in this phase.
+      if (session.kind === "single_view") {
+        router.push("/server-assisted");
+      }
+    }
+  }, [session, router]);
 
   const handleSessionStart = (
     accepted: StagingEntry[],

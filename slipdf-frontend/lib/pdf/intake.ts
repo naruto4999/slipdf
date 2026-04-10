@@ -14,19 +14,20 @@ export async function processFileIntake(
     const file = files[i];
     const validation = await validatePdfFile(file);
 
-    if (validation.status === "browser_safe") {
+    if (validation.status === "invalid_file") {
+      result.rejected.push({
+        file,
+        reason: (validation.reason || "corrupted_pdf") as RejectionReason,
+      });
+    } else {
       const entry: StagingEntry = {
         id: crypto.randomUUID(),
         file,
-        status: "browser_safe",
+        status: validation.status,
+        rejectionReason: validation.reason,
         order: existingEntriesCount + i,
       };
       result.accepted.push(entry);
-    } else {
-      result.rejected.push({
-        file,
-        reason: validation.reason as RejectionReason,
-      });
     }
   }
 

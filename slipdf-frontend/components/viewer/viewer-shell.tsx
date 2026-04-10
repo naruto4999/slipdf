@@ -7,6 +7,7 @@ import { loadPdf, RenderStatus } from '@/lib/pdf/rendering';
 import { PdfCanvas } from './pdf-canvas';
 import { PageToolbar } from './page-toolbar';
 import { ThumbnailRail } from './thumbnail-rail';
+import { RoutingBanner } from './routing-banner';
 import { cn } from '@/lib/utils';
 
 interface ViewerShellProps {
@@ -19,6 +20,7 @@ export function ViewerShell({ session }: ViewerShellProps) {
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [zoom, setZoom] = useState(1.0);
+  const [showBanner, setShowBanner] = useState(true);
 
   useEffect(() => {
     if (session.kind !== 'single_view' || session.accepted.length === 0) return;
@@ -67,6 +69,15 @@ export function ViewerShell({ session }: ViewerShellProps) {
         <div className="text-destructive mb-4 text-4xl">⚠️</div>
         <h2 className="text-xl font-bold mb-2">Something went wrong</h2>
         <p className="text-muted-foreground max-w-md">{error || 'We couldn\'t load the PDF file.'}</p>
+        <div className="mt-8 space-y-4">
+          <p className="text-sm">Try the server-assisted path if the file is large or encrypted.</p>
+          <a 
+            href="/server-assisted" 
+            className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-8 text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+          >
+            Switch to Server
+          </a>
+        </div>
       </div>
     );
   }
@@ -75,6 +86,12 @@ export function ViewerShell({ session }: ViewerShellProps) {
 
   return (
     <div className="flex flex-col h-[calc(100vh-64px)] bg-muted/30 overflow-hidden">
+      {showBanner && (
+        <RoutingBanner 
+          status={session.routingStatus} 
+          onDismiss={() => setShowBanner(false)} 
+        />
+      )}
       <PageToolbar
         currentPage={currentPage}
         totalPages={pdf.numPages}
