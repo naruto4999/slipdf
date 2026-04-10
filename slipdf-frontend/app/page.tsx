@@ -4,6 +4,7 @@ import { useState } from "react";
 import { IntakeSurface } from "@/components/intake/intake-surface";
 import { PdfSession, StagingEntry, RejectionReason } from "@/lib/pdf/types";
 import { bootstrapSession } from "@/lib/pdf/session";
+import { ViewerShell } from "@/components/viewer/viewer-shell";
 
 export default function HomePage() {
   const [session, setSession] = useState<PdfSession | null>(null);
@@ -35,42 +36,40 @@ export default function HomePage() {
   }
 
   return (
-    <main className="min-h-screen bg-background flex flex-col">
-      <header className="h-16 border-b flex items-center justify-between px-6 bg-card">
+    <main className="min-h-screen bg-background flex flex-col overflow-hidden">
+      <header className="h-16 border-b flex items-center justify-between px-6 bg-card shrink-0">
         <div className="flex items-center space-x-4">
           <h1 className="text-xl font-bold tracking-tight">Slipdf</h1>
           <div className="h-4 w-[1px] bg-border mx-2"></div>
-          <span className="text-sm font-medium text-muted-foreground">
-            {session.kind === "single_view" ? "Viewing PDF" : "Merge Staging"}
+          <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+            {session.kind === "single_view" ? "Viewer" : "Merge Staging"}
           </span>
         </div>
         <button
           onClick={handleReset}
-          className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+          className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors px-4 py-2 rounded-md hover:bg-muted"
         >
           New Session
         </button>
       </header>
       
-      <div className="flex-grow flex items-center justify-center p-8">
-        <div className="max-w-md w-full text-center space-y-4">
-          <div className="bg-secondary p-8 rounded-lg border border-border">
-            <h2 className="text-lg font-semibold mb-2">
-              {session.kind === "single_view" 
-                ? "Document Ready" 
-                : `${session.accepted.length} Files Ready to Merge`}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {session.kind === "single_view"
-                ? `Opened "${session.accepted[0].file.name}" for viewing.`
-                : "The files have been staged and are ready for merging or reordering."}
-            </p>
+      {session.kind === "single_view" ? (
+        <ViewerShell session={session} />
+      ) : (
+        <div className="flex-grow flex items-center justify-center p-8 bg-muted/20">
+          <div className="max-w-md w-full text-center space-y-4">
+            <div className="bg-background p-8 rounded-lg border border-border shadow-sm">
+              <h2 className="text-lg font-semibold mb-2">
+                {session.accepted.length} Files Ready to Merge
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                The files have been staged and are ready for merging or reordering.
+                Multi-file merging will be available in Phase 3.
+              </p>
+            </div>
           </div>
-          <p className="text-xs text-muted-foreground italic">
-            Viewer and editing tools are coming in the next phase.
-          </p>
         </div>
-      </div>
+      )}
     </main>
   );
 }
