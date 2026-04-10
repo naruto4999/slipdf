@@ -60,9 +60,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Build file intake, validation, and local session bootstrap
-- [ ] 02-02-PLAN.md — Implement rendering, navigation, thumbnails, and responsive viewing shell
-- [ ] 02-03-PLAN.md — Add browser-versus-server routing decisions and user messaging
+- [x] 02-01-PLAN.md — Build file intake, validation, and local session bootstrap
+- [x] 02-02-PLAN.md — Implement rendering, navigation, thumbnails, and responsive viewing shell
+- [x] 02-03-PLAN.md — Add browser-versus-server routing decisions and user messaging
 
 ### Phase 3: Structural Editing
 **Goal**: Deliver the core in-browser page manipulation workflows and export path that define Slipdf's primary utility.
