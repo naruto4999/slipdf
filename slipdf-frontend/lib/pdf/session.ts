@@ -1,4 +1,4 @@
-import { PdfSession, StagingEntry, RejectionReason } from "./types";
+import { PdfSession, StagingEntry, RejectionReason, RoutingStatus } from "./types";
 
 export function bootstrapSession(
   accepted: StagingEntry[],

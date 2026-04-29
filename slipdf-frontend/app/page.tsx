@@ -2,10 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import { IntakeSurface } from "@/components/intake/intake-surface";
 import { PdfSession, StagingEntry, RejectionReason } from "@/lib/pdf/types";
 import { bootstrapSession } from "@/lib/pdf/session";
-import { ViewerShell } from "@/components/viewer/viewer-shell";
+
+const ViewerShell = dynamic(
+  () => import("@/components/viewer/viewer-shell").then((mod) => mod.ViewerShell),
+  { ssr: false }
+);
 
 export default function HomePage() {
   const [session, setSession] = useState<PdfSession | null>(null);

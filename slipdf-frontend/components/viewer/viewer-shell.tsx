@@ -1,14 +1,13 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import type * as pdfjs from 'pdfjs-dist';
+import type * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { PdfSession } from '@/lib/pdf/types';
 import { loadPdf, RenderStatus } from '@/lib/pdf/rendering';
 import { PdfCanvas } from './pdf-canvas';
 import { PageToolbar } from './page-toolbar';
 import { ThumbnailRail } from './thumbnail-rail';
 import { RoutingBanner } from './routing-banner';
-import { cn } from '@/lib/utils';
 
 interface ViewerShellProps {
   session: PdfSession;
