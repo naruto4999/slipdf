@@ -1,29 +1,42 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
+import type { PDFDocumentProxy } from "pdfjs-dist/types/src/display/api";
 import {
   renderPageToCanvas,
   cancelRenderForCanvas,
+  type PdfViewport,
   RenderStatus,
 } from "@/lib/pdf/rendering";
 
+function isRenderingCancelled(error: unknown): error is { name: string } {
+  return typeof error === "object" && error !== null && "name" in error && error.name === "RenderingCancelledException";
+}
+
 interface PdfCanvasProps {
-  pdf: pdfjs.PDFDocumentProxy;
+  pdf: PDFDocumentProxy;
   pageNumber: number;
   scale?: number;
+  rotation?: number;
   onRenderStatusChange?: (status: RenderStatus) => void;
+  onViewportChange?: (viewport: PdfViewport) => void;
+  overlay?: (viewport: PdfViewport) => React.ReactNode;
 }
 
 export function PdfCanvas({
   pdf,
   pageNumber,
   scale = 1.0,
+  rotation = 0,
   onRenderStatusChange,
+  onViewportChange,
+  overlay,
 }: PdfCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<RenderStatus>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [viewport, setViewport] = useState<PdfViewport | null>(null);
 
   useEffect(() => {
     if (!canvasRef.current || !pdf) return;
@@ -35,17 +48,29 @@ export function PdfCanvas({
       setStatus("loading");
       onRenderStatusChange?.("loading");
       setError(null);
+      setViewport(null);
+      setDimensions(null);
 
       try {
-        await renderPageToCanvas(pdf, pageNumber, canvas, scale, () => isCancelled);
+        const viewport = await renderPageToCanvas(
+          pdf,
+          pageNumber,
+          canvas,
+          scale,
+          rotation,
+          () => isCancelled
+        );
 
         if (!isCancelled) {
+          setDimensions({ width: viewport.width, height: viewport.height });
+          setViewport(viewport);
+          onViewportChange?.(viewport);
           setStatus("ready");
           onRenderStatusChange?.("ready");
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         // RenderingCancelledException is expected from StrictMode cleanup — not an error
-        if (err?.name === "RenderingCancelledException") return;
+        if (isRenderingCancelled(err)) return;
 
         if (!isCancelled) {
           console.error("Render error:", err);
@@ -65,7 +90,7 @@ export function PdfCanvas({
       // This is what fixes the StrictMode double-invoke crash.
       void cancelRenderForCanvas(canvas);
     };
-  }, [pdf, pageNumber, scale, onRenderStatusChange]);
+  }, [pdf, pageNumber, scale, rotation, onRenderStatusChange, onViewportChange]);
 
   return (
     <div className="relative flex justify-center p-4">
@@ -79,12 +104,18 @@ export function PdfCanvas({
           <p className="text-sm font-medium text-destructive">{error}</p>
         </div>
       )}
-      <canvas
-        ref={canvasRef}
-        className="max-w-full h-auto shadow-xl bg-white transition-opacity duration-300"
-        style={{ opacity: status === "ready" ? 1 : 0.6 }}
-        aria-label={`PDF Page ${pageNumber}`}
-      />
+      <div
+        className="relative shadow-xl bg-white"
+        style={dimensions ? { width: dimensions.width, height: dimensions.height } : undefined}
+      >
+        <canvas
+          ref={canvasRef}
+          className="block bg-white transition-opacity duration-300"
+          style={{ opacity: status === "ready" ? 1 : 0.6 }}
+          aria-label={`PDF Page ${pageNumber}`}
+        />
+        {viewport && overlay ? overlay(viewport) : null}
+      </div>
     </div>
   );
 }

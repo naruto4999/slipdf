@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { loadPdf, renderPageToCanvas, cancelRenderForCanvas } from '../rendering';
-import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import type { PDFDocumentProxy } from 'pdfjs-dist/types/src/display/api';
 
 function createDeferred<T = void>() {
   let resolve!: (value: T | PromiseLike<T>) => void;
@@ -12,16 +12,14 @@ function createDeferred<T = void>() {
   return { promise, resolve, reject };
 }
 
-// Mocking the legacy build path
-vi.mock('pdfjs-dist/legacy/build/pdf.mjs', () => ({
+const mockedPdfJsModule = {
   getDocument: vi.fn(() => ({
     promise: Promise.resolve({ numPages: 10 }),
   })),
-  version: 'mock-version',
   GlobalWorkerOptions: {
     workerSrc: '',
   },
-}));
+};
 
 describe('rendering logic', () => {
   beforeEach(() => {
@@ -29,7 +27,12 @@ describe('rendering logic', () => {
     // Simulate browser window
     vi.stubGlobal('window', {
       DOMMatrix: vi.fn(), // Provide DOMMatrix if needed by some builds
+      __slipdfPdfJsModule: mockedPdfJsModule,
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('should attempt to load a PDF from a File object', async () => {
@@ -66,7 +69,7 @@ describe('rendering logic', () => {
     await renderPageToCanvas(mockPdf as unknown as PDFDocumentProxy, 1, mockCanvas, 1.5);
 
     expect(mockPdf.getPage).toHaveBeenCalledWith(1);
-    expect(mockPage.getViewport).toHaveBeenCalledWith({ scale: 1.5 });
+    expect(mockPage.getViewport).toHaveBeenCalledWith({ scale: 1.5, rotation: 0 });
     expect(mockCanvas.width).toBe(100);
     expect(mockCanvas.height).toBe(200);
     expect(mockPage.render).toHaveBeenCalled();
@@ -129,11 +132,13 @@ describe('rendering logic', () => {
     await firstRenderCancelled.promise;
     await secondRenderStarted.promise;
     await secondRender;
-    await firstRender;
+    await expect(firstRender).rejects.toMatchObject({
+      name: 'RenderingCancelledException',
+    });
 
     expect(firstRenderTask.cancel).toHaveBeenCalledTimes(1);
     expect(mockPage.render).toHaveBeenCalledTimes(2);
-    expect(mockPage.getViewport).toHaveBeenNthCalledWith(2, { scale: 1.5 });
+    expect(mockPage.getViewport).toHaveBeenNthCalledWith(2, { scale: 1.5, rotation: 0 });
   });
 
   it('should ignore stale cleanup after a new render starts', async () => {
@@ -194,7 +199,9 @@ describe('rendering logic', () => {
     await cancelPromise;
 
     await secondRender;
-    await firstRender;
+    await expect(firstRender).rejects.toMatchObject({
+      name: 'RenderingCancelledException',
+    });
 
     expect(firstRenderTask.cancel).toHaveBeenCalledTimes(1);
     expect(secondRenderTask.cancel).toHaveBeenCalledTimes(1);
@@ -225,6 +232,7 @@ describe('rendering logic', () => {
       1,
       mockCanvas,
       1,
+      0,
       () => cancelled
     );
 

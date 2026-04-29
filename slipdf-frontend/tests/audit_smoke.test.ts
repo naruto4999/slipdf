@@ -15,10 +15,10 @@ describe('Viewer Smoke Tests (Code Compliance)', () => {
     const content = fs.readFileSync(thumbnailRailPath, 'utf8');
     
     // Should render a button for each page
-    expect(content).toContain('onClick={() => onPageChange(page)}');
+    expect(content).toContain('onClick={() => onPageChange(page.id)}');
     // Should have correct ARIA labels for accessibility
-    expect(content).toContain('aria-label={`Go to page ${page}`}');
-    expect(content).toContain('aria-current={currentPage === page ? "page" : undefined}');
+    expect(content).toContain('aria-label={`Go to page ${pageNumber}`}');
+    expect(content).toContain('aria-current={isActive ? "page" : undefined}');
   });
 
   it('VIEW-05: ViewerShell should have responsive rules for phone layout', () => {
@@ -29,7 +29,7 @@ describe('Viewer Smoke Tests (Code Compliance)', () => {
     expect(content).toContain('className="hidden md:flex"');
     
     // Should have mobile-friendly status bar or shell
-    expect(content).toContain('className="flex-1 overflow-auto p-4 md:p-8');
+    expect(content).toContain('className="flex-1 overflow-auto p-4 md:p-8 bg-muted/30"');
   });
 
   it('02-UI-SPEC: Controls should maintain 44px hit-area rule (h-11/w-11)', () => {

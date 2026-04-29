@@ -34,7 +34,7 @@ export async function validatePdfFile(file: File): Promise<ValidationResult> {
       return { status: "unsupported_client_flow", reason: "encrypted_pdf" };
     }
     
-  } catch (err) {
+  } catch {
     return { status: "invalid_file", reason: "corrupted_pdf" };
   }
 

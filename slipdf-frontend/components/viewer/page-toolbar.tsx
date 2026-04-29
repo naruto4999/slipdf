@@ -6,8 +6,7 @@ import {
   ChevronRight, 
   Minus, 
   Plus, 
-  Search,
-  Maximize
+  Search
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageJump } from "./page-jump";

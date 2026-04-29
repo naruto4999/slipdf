@@ -62,9 +62,7 @@ export default function HomePage() {
         <div className="flex items-center space-x-4">
           <h1 className="text-xl font-bold tracking-tight">Slipdf</h1>
           <div className="h-4 w-[1px] bg-border mx-2"></div>
-          <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-            {session.kind === "single_view" ? "Viewer" : "Merge Staging"}
-          </span>
+          <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Editor</span>
         </div>
         <button
           onClick={handleReset}
@@ -74,23 +72,7 @@ export default function HomePage() {
         </button>
       </header>
       
-      {session.kind === "single_view" ? (
-        <ViewerShell session={session} />
-      ) : (
-        <div className="flex-grow flex items-center justify-center p-8 bg-muted/20">
-          <div className="max-w-md w-full text-center space-y-4">
-            <div className="bg-background p-8 rounded-lg border border-border shadow-sm">
-              <h2 className="text-lg font-semibold mb-2">
-                {session.accepted.length} Files Ready to Merge
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                The files have been staged and are ready for merging or reordering.
-                Multi-file merging will be available in Phase 3.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      <ViewerShell session={session} />
     </main>
   );
 }

@@ -1,14 +1,55 @@
-import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist/types/src/display/api";
 
-pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+interface PdfJsModule {
+  GlobalWorkerOptions: {
+    workerSrc: string;
+  };
+  getDocument: (src: Uint8Array | ArrayBuffer | { data: Uint8Array }) => {
+    promise: Promise<PDFDocumentProxy>;
+  };
+}
+
+declare global {
+  interface Window {
+    __slipdfPdfJsModule?: PdfJsModule;
+  }
+}
+
+let pdfjsModulePromise: Promise<PdfJsModule> | null = null;
+
+const importPdfJsModule = new Function("path", "return import(path);") as (
+  path: string
+) => Promise<unknown>;
+
+async function getPdfJs(): Promise<PdfJsModule> {
+  if (!pdfjsModulePromise) {
+    const override = typeof window !== "undefined" ? window.__slipdfPdfJsModule : undefined;
+
+    pdfjsModulePromise = (override
+      ? Promise.resolve(override)
+      : importPdfJsModule("/pdf.min.mjs")).then((module) => {
+      const pdfjs = module as PdfJsModule;
+      pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+      return pdfjs;
+    });
+  }
+
+  return pdfjsModulePromise;
+}
 
 export type RenderStatus = "idle" | "loading" | "ready" | "failed";
 
 export interface RenderResult {
   status: RenderStatus;
   error?: string;
-  pdf?: pdfjs.PDFDocumentProxy;
+  pdf?: PDFDocumentProxy;
   pageCount?: number;
+}
+
+export type PdfViewport = ReturnType<PDFPageProxy["getViewport"]>;
+
+function isRenderingCancelled(error: unknown): error is { name: string } {
+  return typeof error === "object" && error !== null && "name" in error && error.name === "RenderingCancelledException";
 }
 
 function createRenderCancellationError(): Error {
@@ -26,7 +67,7 @@ function throwIfCancelled(isCancelled?: () => boolean): void {
 // Track active render tasks per canvas so they can be cancelled before re-renders
 const activeRenderTasks = new WeakMap<
   HTMLCanvasElement,
-  ReturnType<pdfjs.PDFPageProxy["render"]>
+  ReturnType<PDFPageProxy["render"]>
 >();
 
 /**
@@ -54,15 +95,20 @@ export async function cancelRenderForCanvas(
 /**
  * Loads a PDF document from a File object.
  */
-export async function loadPdf(file: File): Promise<pdfjs.PDFDocumentProxy> {
+export async function loadPdf(file: File): Promise<PDFDocumentProxy> {
   try {
-    const arrayBuffer = await file.arrayBuffer();
-    const loadingTask = pdfjs.getDocument({ data: arrayBuffer });
-    return await loadingTask.promise;
+    const arrayBuffer = new Uint8Array(await file.arrayBuffer());
+    return await loadPdfFromBytes(arrayBuffer);
   } catch (error) {
     console.error("Failed to load PDF:", error);
     throw new Error("Failed to load PDF document");
   }
+}
+
+export async function loadPdfFromBytes(bytes: Uint8Array): Promise<PDFDocumentProxy> {
+  const pdfjs = await getPdfJs();
+  const loadingTask = pdfjs.getDocument({ data: bytes });
+  return loadingTask.promise;
 }
 
 /**
@@ -70,12 +116,13 @@ export async function loadPdf(file: File): Promise<pdfjs.PDFDocumentProxy> {
  * Cancels any in-progress render on the same canvas before starting a new one.
  */
 export async function renderPageToCanvas(
-  pdf: pdfjs.PDFDocumentProxy,
+  pdf: PDFDocumentProxy,
   pageNumber: number,
   canvas: HTMLCanvasElement,
   scale: number = 1.0,
+  rotation: number = 0,
   isCancelled?: () => boolean
-): Promise<void> {
+): Promise<PdfViewport> {
   throwIfCancelled(isCancelled);
 
   // Cancel any in-progress render task on this canvas before starting a new one
@@ -85,7 +132,7 @@ export async function renderPageToCanvas(
   const page = await pdf.getPage(pageNumber);
   throwIfCancelled(isCancelled);
 
-  const viewport = page.getViewport({ scale });
+  const viewport = page.getViewport({ scale, rotation });
 
   const context = canvas.getContext("2d");
   if (!context) {
@@ -100,8 +147,12 @@ export async function renderPageToCanvas(
 
   try {
     await renderTask.promise;
-  } catch (error: any) {
-    if (error?.name === "RenderingCancelledException") return;
+    return viewport;
+  } catch (error: unknown) {
+    if (isRenderingCancelled(error)) {
+      throw createRenderCancellationError();
+    }
+
     throw error;
   } finally {
     if (activeRenderTasks.get(canvas) === renderTask) {

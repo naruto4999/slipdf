@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { zoomIn, zoomOut, setZoom, ZOOM_PRESETS, MIN_ZOOM, MAX_ZOOM } from '../zoom';
+import { zoomIn, zoomOut, setZoom, MIN_ZOOM, MAX_ZOOM } from '../zoom';
 
 describe('zoom logic', () => {
   it('should increase zoom following presets', () => {
