@@ -150,5 +150,10 @@ export function downloadPdf(bytes: Uint8Array, fileName: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+
+  // Some browsers can drop the download if the object URL is revoked
+  // in the same task as the synthetic click.
+  window.setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
 }

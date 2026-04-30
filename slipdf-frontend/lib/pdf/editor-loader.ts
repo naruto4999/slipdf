@@ -14,7 +14,11 @@ export async function loadEditorDocuments(entries: StagingEntry[]): Promise<Load
   return Promise.all(
     sortedEntries.map(async (entry) => {
       const bytes = new Uint8Array(await entry.file.arrayBuffer());
-      const pdf = await loadPdfFromBytes(bytes);
+
+      // PDF.js may transfer ownership of the typed array to its worker. Keep
+      // the original bytes intact for export by passing a copy to rendering.
+      const renderBytes = Uint8Array.from(bytes);
+      const pdf = await loadPdfFromBytes(renderBytes);
 
       return {
         source: {
