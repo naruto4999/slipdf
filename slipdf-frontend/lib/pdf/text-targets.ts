@@ -6,7 +6,34 @@ interface PdfJsTextItem {
   width: number;
   height: number;
   dir?: string;
+  fontName?: string;
   transform: [number, number, number, number, number, number];
+}
+
+function resolveFontFamily(fontName?: string): string {
+  const normalized = fontName?.toLowerCase() ?? "";
+
+  if (normalized.includes("times")) {
+    return '"Times New Roman", Times, serif';
+  }
+
+  if (normalized.includes("courier")) {
+    return '"Courier New", Courier, monospace';
+  }
+
+  if (normalized.includes("arial") || normalized.includes("helvetica") || normalized.includes("sans")) {
+    return 'Arial, Helvetica, sans-serif';
+  }
+
+  if (normalized.includes("calibri")) {
+    return 'Calibri, Arial, sans-serif';
+  }
+
+  if (normalized.includes("cambria")) {
+    return 'Cambria, "Times New Roman", serif';
+  }
+
+  return 'Arial, Helvetica, sans-serif';
 }
 
 function isTextItem(item: unknown): item is PdfJsTextItem {
@@ -45,6 +72,7 @@ export function normalizeTextItemsToTargets(items: unknown[], pageNumber: number
     return [{
       id: buildTargetId(pageNumber, itemIndex),
       text,
+      fontFamily: resolveFontFamily(item.fontName),
       x: e,
       y: f - descent,
       width: Math.max(1, item.width),

@@ -47,6 +47,7 @@ export type ExistingTextConfidence = "high" | "approximate";
 export interface ExistingTextTarget {
   id: string;
   text: string;
+  fontFamily: string;
   x: number;
   y: number;
   width: number;

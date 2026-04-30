@@ -33,6 +33,15 @@ function getTargetRect(viewport: PageViewport, target: ExistingTextTarget) {
   };
 }
 
+function getViewportFontSize(target: ExistingTextTarget, rect: ReturnType<typeof getTargetRect>): number {
+  if (target.height <= 0) {
+    return Math.max(12, rect.height);
+  }
+
+  const scale = rect.height / target.height;
+  return Math.max(12, target.fontSize * scale);
+}
+
 export function ExistingTextOverlay({
   active,
   viewport,
@@ -65,6 +74,7 @@ export function ExistingTextOverlay({
       >
         {textEdits.map((textEdit) => {
           const rect = getTargetRect(viewport, textEdit);
+          const fontSize = getViewportFontSize(textEdit, rect);
           return (
             <g key={textEdit.id} pointerEvents="none">
               <rect
@@ -79,7 +89,8 @@ export function ExistingTextOverlay({
                   x={rect.left}
                   y={rect.baselineY}
                   fill="#111827"
-                  fontSize={Math.max(textEdit.fontSize, rect.height * 0.7)}
+                  fontSize={fontSize}
+                  fontFamily={textEdit.fontFamily}
                 >
                   {textEdit.replacementText}
                 </text>
@@ -116,18 +127,23 @@ export function ExistingTextOverlay({
 
       {active && selectedTarget ? (() => {
         const rect = getTargetRect(viewport, selectedTarget);
+        const fontSize = getViewportFontSize(selectedTarget, rect);
         return (
           <input
             type="text"
             value={selectedTextEdit?.replacementText ?? selectedTarget.text}
             onChange={(event) => onChangeReplacement(selectedTarget, event.target.value)}
-            className="absolute rounded-md border border-primary bg-white px-2 text-slate-900 shadow-lg outline-none"
+            className="absolute rounded-md border border-primary bg-white text-slate-900 shadow-lg outline-none"
             style={{
               left: Math.max(0, rect.left - 4),
               top: Math.max(0, rect.top - 4),
               width: Math.max(rect.width + 8, 180),
-              height: Math.max(rect.height + 8, 36),
-              fontSize: Math.max(rect.height * 0.7, 14),
+              height: Math.max(rect.height + 8, fontSize + 10),
+              paddingLeft: 4,
+              paddingRight: 4,
+              fontSize,
+              lineHeight: 1,
+              fontFamily: selectedTarget.fontFamily,
             }}
             autoFocus
             aria-label="Edit existing PDF text"

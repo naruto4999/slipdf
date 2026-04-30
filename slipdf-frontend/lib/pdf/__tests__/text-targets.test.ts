@@ -9,6 +9,7 @@ describe("normalizeTextItemsToTargets", () => {
         width: 96,
         height: 18,
         dir: "ltr",
+        fontName: "Helvetica-Bold",
         transform: [18, 0, 0, 18, 48, 120],
       },
     ], 1);
@@ -17,6 +18,7 @@ describe("normalizeTextItemsToTargets", () => {
     expect(targets[0]).toEqual(expect.objectContaining({
       id: "page-1-text-0",
       text: "Vaultiscan",
+      fontFamily: "Arial, Helvetica, sans-serif",
       x: 48,
       width: 96,
       height: 18,
@@ -33,6 +35,7 @@ describe("normalizeTextItemsToTargets", () => {
         width: 20,
         height: 10,
         dir: "ltr",
+        fontName: "Helvetica",
         transform: [10, 0, 0, 10, 0, 0],
       },
       {
@@ -40,6 +43,7 @@ describe("normalizeTextItemsToTargets", () => {
         width: 42,
         height: 12,
         dir: "ltr",
+        fontName: "Helvetica",
         transform: [0, 12, -12, 0, 20, 20],
       },
     ], 2);
@@ -54,6 +58,7 @@ describe("normalizeTextItemsToTargets", () => {
         width: 54,
         height: 12,
         dir: "ttb",
+        fontName: "Times-Roman",
         transform: [12, 0, 0, 12, 16, 24],
       },
     ], 3);
