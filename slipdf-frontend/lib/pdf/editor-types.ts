@@ -42,6 +42,24 @@ export interface TextAnnotation {
   color: "black";
 }
 
+export type ExistingTextConfidence = "high" | "approximate";
+
+export interface ExistingTextTarget {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  baselineY: number;
+  fontSize: number;
+  confidence: ExistingTextConfidence;
+}
+
+export interface ExistingTextEdit extends ExistingTextTarget {
+  replacementText: string;
+}
+
 export type PdfAnnotation =
   | HighlightAnnotation
   | UnderlineAnnotation
@@ -56,6 +74,7 @@ export interface EditorPage {
   sourceName: string;
   rotation: number;
   annotations: PdfAnnotation[];
+  textEdits: ExistingTextEdit[];
 }
 
 export interface PdfEditorState {
@@ -65,4 +84,4 @@ export interface PdfEditorState {
   splitRangeText: string;
 }
 
-export type AnnotationTool = "idle" | "highlight" | "underline" | "ink" | "text";
+export type AnnotationTool = "idle" | "highlight" | "underline" | "ink" | "text" | "existing-text";

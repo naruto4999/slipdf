@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { downloadPdf } from "../lib/pdf/editor-export";
+import { downloadPdf, applyExistingTextEditsToPage } from "../lib/pdf/editor-export";
 
 describe("downloadPdf", () => {
   afterEach(() => {
@@ -45,5 +45,73 @@ describe("downloadPdf", () => {
     expect(timeoutCallbacks).toHaveLength(1);
     timeoutCallbacks[0]?.();
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:test-url");
+  });
+});
+
+describe("applyExistingTextEditsToPage", () => {
+  it("whiteouts the original bounds and redraws replacement text", () => {
+    const drawRectangle = vi.fn();
+    const drawText = vi.fn();
+    const page = {
+      drawRectangle,
+      drawText,
+    };
+    const font = {};
+
+    applyExistingTextEditsToPage(page as never, [
+      {
+        id: "target-1",
+        text: "Original",
+        replacementText: "Updated",
+        x: 10,
+        y: 20,
+        width: 100,
+        height: 18,
+        baselineY: 34,
+        fontSize: 14,
+        confidence: "high",
+      },
+    ], font as never);
+
+    expect(drawRectangle).toHaveBeenCalledTimes(1);
+    expect(drawRectangle).toHaveBeenCalledWith(expect.objectContaining({
+      x: 10,
+      y: 20,
+      width: 100,
+      height: 18,
+    }));
+    expect(drawText).toHaveBeenCalledTimes(1);
+    expect(drawText).toHaveBeenCalledWith("Updated", expect.objectContaining({
+      x: 10,
+      size: 14,
+      font,
+    }));
+  });
+
+  it("supports blank replacements by only masking the original text", () => {
+    const drawRectangle = vi.fn();
+    const drawText = vi.fn();
+    const page = {
+      drawRectangle,
+      drawText,
+    };
+
+    applyExistingTextEditsToPage(page as never, [
+      {
+        id: "target-2",
+        text: "Erase me",
+        replacementText: "",
+        x: 8,
+        y: 16,
+        width: 44,
+        height: 12,
+        baselineY: 26,
+        fontSize: 10,
+        confidence: "approximate",
+      },
+    ], {} as never);
+
+    expect(drawRectangle).toHaveBeenCalledTimes(1);
+    expect(drawText).not.toHaveBeenCalled();
   });
 });

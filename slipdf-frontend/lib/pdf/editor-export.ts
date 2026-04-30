@@ -1,12 +1,13 @@
 import {
   degrees,
   PDFDocument,
+  PDFFont,
   PDFPage,
   rgb,
   StandardFonts,
   type Rotation,
 } from "pdf-lib";
-import { EditorSourceDocument, InkAnnotation, PdfAnnotation, PdfEditorState } from "@/lib/pdf/editor-types";
+import { EditorSourceDocument, ExistingTextEdit, InkAnnotation, PdfAnnotation, PdfEditorState } from "@/lib/pdf/editor-types";
 import { parsePageRangeInput } from "@/lib/pdf/page-ranges";
 
 function getSourceDocumentMap(sourceDocuments: EditorSourceDocument[]): Map<string, EditorSourceDocument> {
@@ -84,6 +85,40 @@ function applyAnnotation(page: PDFPage, annotation: PdfAnnotation): void {
   }
 }
 
+function resolveTextEditDrawY(textEdit: ExistingTextEdit): number {
+  return textEdit.y + Math.max(1, (textEdit.height - textEdit.fontSize) / 2);
+}
+
+function applyExistingTextEdit(page: PDFPage, textEdit: ExistingTextEdit, font: PDFFont): void {
+  page.drawRectangle({
+    x: textEdit.x,
+    y: textEdit.y,
+    width: textEdit.width,
+    height: textEdit.height,
+    color: rgb(1, 1, 1),
+    opacity: 1,
+    borderOpacity: 0,
+  });
+
+  if (!textEdit.replacementText) {
+    return;
+  }
+
+  page.drawText(textEdit.replacementText, {
+    x: textEdit.x,
+    y: resolveTextEditDrawY(textEdit),
+    size: textEdit.fontSize,
+    color: rgb(0.1, 0.1, 0.1),
+    font,
+  });
+}
+
+export function applyExistingTextEditsToPage(page: PDFPage, textEdits: ExistingTextEdit[], font: PDFFont): void {
+  for (const textEdit of textEdits) {
+    applyExistingTextEdit(page, textEdit, font);
+  }
+}
+
 export function applyAnnotationsToPage(page: PDFPage, annotations: PdfAnnotation[]): void {
   for (const annotation of annotations) {
     applyAnnotation(page, annotation);
@@ -96,7 +131,7 @@ async function buildPdfFromPages(
   pageIndexes: number[]
 ): Promise<Uint8Array> {
   const outputPdf = await PDFDocument.create();
-  await outputPdf.embedFont(StandardFonts.Helvetica);
+  const defaultFont = await outputPdf.embedFont(StandardFonts.Helvetica);
   const sourceDocumentMap = getSourceDocumentMap(sourceDocuments);
 
   for (const pageIndex of pageIndexes) {
@@ -115,6 +150,7 @@ async function buildPdfFromPages(
     const existingRotation = (copiedPage.getRotation() as Rotation).angle ?? 0;
     copiedPage.setRotation(degrees(normalizeRotation(existingRotation + editorPage.rotation)));
     outputPdf.addPage(copiedPage);
+    applyExistingTextEditsToPage(copiedPage, editorPage.textEdits, defaultFont);
     applyAnnotationsToPage(copiedPage, editorPage.annotations);
   }
 

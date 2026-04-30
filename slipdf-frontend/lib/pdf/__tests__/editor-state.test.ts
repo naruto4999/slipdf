@@ -4,11 +4,13 @@ import {
   createEditorState,
   deleteTargetPages,
   moveActivePage,
+  removeTextEditFromActivePage,
   removeLastAnnotationFromActivePage,
   rotateTargetPages,
   selectAllPages,
   setActivePage,
   togglePageSelection,
+  upsertTextEditOnActivePage,
   updateSplitRangeText,
 } from "../editor-state";
 import type { EditorSourceDocument } from "../editor-types";
@@ -90,5 +92,58 @@ describe("editor state", () => {
     const initial = createEditorState(sourceDocuments);
 
     expect(updateSplitRangeText(initial, "1-2, 3").splitRangeText).toBe("1-2, 3");
+  });
+
+  it("adds, updates, and removes active-page text edits", () => {
+    const initial = createEditorState(sourceDocuments);
+    const withEdit = upsertTextEditOnActivePage(initial, {
+      id: "page-1-text-1",
+      text: "Original",
+      replacementText: "Updated",
+      x: 12,
+      y: 20,
+      width: 80,
+      height: 14,
+      baselineY: 31,
+      fontSize: 12,
+      confidence: "high",
+    });
+
+    expect(withEdit.pages[0]?.textEdits).toHaveLength(1);
+    expect(withEdit.pages[0]?.textEdits[0]?.replacementText).toBe("Updated");
+
+    const updated = upsertTextEditOnActivePage(withEdit, {
+      id: "page-1-text-1",
+      text: "Original",
+      replacementText: "Changed again",
+      x: 12,
+      y: 20,
+      width: 80,
+      height: 14,
+      baselineY: 31,
+      fontSize: 12,
+      confidence: "high",
+    });
+
+    expect(updated.pages[0]?.textEdits).toHaveLength(1);
+    expect(updated.pages[0]?.textEdits[0]?.replacementText).toBe("Changed again");
+
+    const resetToOriginal = upsertTextEditOnActivePage(updated, {
+      id: "page-1-text-1",
+      text: "Original",
+      replacementText: "Original",
+      x: 12,
+      y: 20,
+      width: 80,
+      height: 14,
+      baselineY: 31,
+      fontSize: 12,
+      confidence: "high",
+    });
+
+    expect(resetToOriginal.pages[0]?.textEdits).toHaveLength(0);
+
+    const removed = removeTextEditFromActivePage(withEdit, "page-1-text-1");
+    expect(removed.pages[0]?.textEdits).toHaveLength(0);
   });
 });

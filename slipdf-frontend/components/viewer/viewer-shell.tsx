@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download, Eraser, Highlighter, LoaderCircle, Pencil, RotateCcw, RotateCw, Scissors, SquareMousePointer, Trash2, Type } from "lucide-react";
 import { AnnotationOverlay } from "@/components/viewer/annotation-overlay";
+import { ExistingTextOverlay } from "@/components/viewer/existing-text-overlay";
 import { PdfCanvas } from "@/components/viewer/pdf-canvas";
 import { RoutingBanner } from "@/components/viewer/routing-banner";
 import { ThumbnailRail } from "@/components/viewer/thumbnail-rail";
@@ -15,14 +16,17 @@ import {
   deleteTargetPages,
   getActivePage,
   moveActivePage,
+  removeTextEditFromActivePage,
   removeLastAnnotationFromActivePage,
   rotateTargetPages,
   selectAllPages,
   setActivePage,
   togglePageSelection,
+  upsertTextEditOnActivePage,
   updateSplitRangeText,
 } from "@/lib/pdf/editor-state";
-import type { AnnotationTool, PdfAnnotation, PdfEditorState } from "@/lib/pdf/editor-types";
+import { extractPageTextTargets } from "@/lib/pdf/text-targets";
+import type { AnnotationTool, ExistingTextTarget, PdfAnnotation, PdfEditorState } from "@/lib/pdf/editor-types";
 import type { PdfSession } from "@/lib/pdf/types";
 import { DEFAULT_ZOOM, setZoom } from "@/lib/pdf/zoom";
 import { cn } from "@/lib/utils";
@@ -30,6 +34,8 @@ import { cn } from "@/lib/utils";
 interface ViewerShellProps {
   session: PdfSession;
 }
+
+type TextTargetStatus = "idle" | "loading" | "ready" | "unsupported" | "failed";
 
 function buildExportName(session: PdfSession, suffix: string): string {
   if (session.accepted.length === 1) {
@@ -71,6 +77,10 @@ export function ViewerShell({ session }: ViewerShellProps) {
   const [editorState, setEditorState] = useState<PdfEditorState | null>(null);
   const [tool, setTool] = useState<AnnotationTool>("idle");
   const [pendingText, setPendingText] = useState("Add text");
+  const [selectedTextTargetId, setSelectedTextTargetId] = useState<string | null>(null);
+  const [textTargetsByPage, setTextTargetsByPage] = useState<Record<string, ExistingTextTarget[]>>({});
+  const [textTargetStatuses, setTextTargetStatuses] = useState<Record<string, TextTargetStatus>>({});
+  const [textTargetErrors, setTextTargetErrors] = useState<Record<string, string | null>>({});
   const [zoom, setViewerZoom] = useState(DEFAULT_ZOOM);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -119,10 +129,63 @@ export function ViewerShell({ session }: ViewerShellProps) {
   const activeDocument = activePage
     ? documents.find((document) => document.source.id === activePage.sourceDocumentId)
     : undefined;
+  const activeTextTargets = activePage ? textTargetsByPage[activePage.id] ?? [] : [];
+  const activeTextTargetStatus = activePage ? textTargetStatuses[activePage.id] ?? "idle" : "idle";
+  const activeTextTargetError = activePage ? textTargetErrors[activePage.id] : null;
+  const selectedTextTarget = activeTextTargets.find((target) => target.id === selectedTextTargetId) ?? null;
+  const activePageId = activePage?.id ?? null;
+  const activeSourcePageNumber = activePage ? activePage.sourcePageIndex + 1 : null;
 
   const updateState = (updater: (current: PdfEditorState) => PdfEditorState) => {
     setEditorState((current) => (current ? updater(current) : current));
   };
+
+  useEffect(() => {
+    setSelectedTextTargetId(null);
+  }, [activePage?.id]);
+
+  useEffect(() => {
+    if (tool !== "existing-text" || !activePageId || !activeDocument || !activeSourcePageNumber) {
+      return;
+    }
+
+    if (activeTextTargetStatus !== "idle") {
+      return;
+    }
+
+    let cancelled = false;
+
+    setTextTargetStatuses((current) => ({ ...current, [activePageId]: "loading" }));
+    setTextTargetErrors((current) => ({ ...current, [activePageId]: null }));
+
+    void extractPageTextTargets(activeDocument.pdf, activeSourcePageNumber)
+      .then((targets) => {
+        if (cancelled) {
+          return;
+        }
+
+        setTextTargetsByPage((current) => ({ ...current, [activePageId]: targets }));
+        setTextTargetStatuses((current) => ({
+          ...current,
+          [activePageId]: targets.length > 0 ? "ready" : "unsupported",
+        }));
+      })
+      .catch((caught: unknown) => {
+        if (cancelled) {
+          return;
+        }
+
+        setTextTargetStatuses((current) => ({ ...current, [activePageId]: "failed" }));
+        setTextTargetErrors((current) => ({
+          ...current,
+          [activePageId]: caught instanceof Error ? caught.message : "Failed to analyze page text.",
+        }));
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeDocument, activePageId, activeSourcePageNumber, activeTextTargetStatus, tool]);
 
   const handleExport = async () => {
     if (!editorState) {
@@ -280,17 +343,46 @@ export function ViewerShell({ session }: ViewerShellProps) {
           <ToolButton active={tool === "ink"} label="Draw" onClick={() => setTool("ink")}>
             <Pencil className="h-4 w-4" />
           </ToolButton>
+          <ToolButton active={tool === "existing-text"} label="Edit Text" onClick={() => setTool("existing-text")}>
+            <Type className="h-4 w-4" />
+          </ToolButton>
           <ToolButton active={tool === "text"} label="Add Text" onClick={() => setTool("text")}>
             <Type className="h-4 w-4" />
           </ToolButton>
-          <input
-            type="text"
-            value={pendingText}
-            onChange={(event) => setPendingText(event.target.value)}
-            className="h-10 min-w-52 rounded-md border border-input bg-background px-3 text-sm"
-            placeholder="Text to place on page"
-            aria-label="Text annotation content"
-          />
+          {tool === "text" ? (
+            <input
+              type="text"
+              value={pendingText}
+              onChange={(event) => setPendingText(event.target.value)}
+              className="h-10 min-w-52 rounded-md border border-input bg-background px-3 text-sm"
+              placeholder="Text to place on page"
+              aria-label="Text annotation content"
+            />
+          ) : null}
+          {tool === "existing-text" ? (
+            <>
+              <div className="min-w-52 rounded-md border border-input bg-background px-3 py-2 text-sm text-muted-foreground">
+                {selectedTextTarget
+                  ? `Editing: ${selectedTextTarget.text}`
+                  : "Click an existing text line to edit it."}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!selectedTextTargetId) {
+                    return;
+                  }
+
+                  updateState((state) => removeTextEditFromActivePage(state, selectedTextTargetId));
+                  setSelectedTextTargetId(null);
+                }}
+                disabled={!selectedTextTargetId}
+                className="inline-flex h-10 items-center rounded-md border border-border px-3 text-sm font-medium hover:bg-muted disabled:opacity-50"
+              >
+                Reset Edit
+              </button>
+            </>
+          ) : null}
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
@@ -320,6 +412,14 @@ export function ViewerShell({ session }: ViewerShellProps) {
             Source: {activePage.sourceName} page {activePage.sourcePageIndex + 1}
           </span>
           <span>{editorState.selectedPageIds.length} selected</span>
+          {tool === "existing-text" && activeTextTargetStatus === "loading" ? <span>Analyzing text...</span> : null}
+          {tool === "existing-text" && activeTextTargetStatus === "unsupported"
+            ? <span>This page has no browser-detectable editable text.</span>
+            : null}
+          {tool === "existing-text" && activeTextTargetStatus === "ready"
+            ? <span>{activeTextTargets.length} editable text targets detected</span>
+            : null}
+          {tool === "existing-text" && activeTextTargetError ? <span className="text-destructive">{activeTextTargetError}</span> : null}
           {error ? <span className="text-destructive">{error}</span> : null}
         </div>
       </div>
@@ -343,15 +443,32 @@ export function ViewerShell({ session }: ViewerShellProps) {
             scale={zoom}
             rotation={activePage.rotation}
             overlay={(viewport) => (
-              <AnnotationOverlay
-                page={activePage}
-                viewport={viewport}
-                tool={tool}
-                pendingText={pendingText}
-                onAddAnnotation={(annotation: PdfAnnotation) => {
-                  updateState((state) => addAnnotationToActivePage(state, annotation));
-                }}
-              />
+              <>
+                <AnnotationOverlay
+                  page={activePage}
+                  viewport={viewport}
+                  tool={tool === "existing-text" ? "idle" : tool}
+                  pendingText={pendingText}
+                  onAddAnnotation={(annotation: PdfAnnotation) => {
+                    updateState((state) => addAnnotationToActivePage(state, annotation));
+                  }}
+                />
+                <ExistingTextOverlay
+                  active={tool === "existing-text" && activeTextTargetStatus === "ready"}
+                  viewport={viewport}
+                  targets={activeTextTargets}
+                  textEdits={activePage.textEdits}
+                  selectedTargetId={selectedTextTargetId}
+                  onSelectTarget={(target) => setSelectedTextTargetId(target.id)}
+                  onClearSelection={() => setSelectedTextTargetId(null)}
+                  onChangeReplacement={(target, replacementText) => {
+                    updateState((state) => upsertTextEditOnActivePage(state, {
+                      ...target,
+                      replacementText,
+                    }));
+                  }}
+                />
+              </>
             )}
           />
         </div>

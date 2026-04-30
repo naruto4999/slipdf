@@ -1,6 +1,7 @@
 import {
   EditorPage,
   EditorSourceDocument,
+  ExistingTextEdit,
   PdfAnnotation,
   PdfEditorState,
 } from "@/lib/pdf/editor-types";
@@ -47,6 +48,7 @@ export function createEditorState(sourceDocuments: EditorSourceDocument[]): PdfE
         sourceName: sourceDocument.name,
         rotation: 0,
         annotations: [],
+        textEdits: [],
       });
     }
   }
@@ -201,6 +203,65 @@ export function removeLastAnnotationFromActivePage(state: PdfEditorState): PdfEd
         annotations: page.annotations.slice(0, -1),
       };
     }),
+  };
+}
+
+export function upsertTextEditOnActivePage(
+  state: PdfEditorState,
+  textEdit: ExistingTextEdit
+): PdfEditorState {
+  if (!state.activePageId) {
+    return state;
+  }
+
+  return {
+    ...state,
+    pages: state.pages.map((page) => {
+      if (page.id !== state.activePageId) {
+        return page;
+      }
+
+      const existingIndex = page.textEdits.findIndex((edit) => edit.id === textEdit.id);
+      const normalizedText = textEdit.replacementText;
+
+      if (normalizedText === textEdit.text) {
+        return existingIndex === -1
+          ? page
+          : {
+              ...page,
+              textEdits: page.textEdits.filter((edit) => edit.id !== textEdit.id),
+            };
+      }
+
+      if (existingIndex === -1) {
+        return {
+          ...page,
+          textEdits: [...page.textEdits, textEdit],
+        };
+      }
+
+      const textEdits = [...page.textEdits];
+      textEdits[existingIndex] = textEdit;
+      return {
+        ...page,
+        textEdits,
+      };
+    }),
+  };
+}
+
+export function removeTextEditFromActivePage(state: PdfEditorState, textEditId: string): PdfEditorState {
+  if (!state.activePageId) {
+    return state;
+  }
+
+  return {
+    ...state,
+    pages: state.pages.map((page) =>
+      page.id === state.activePageId
+        ? { ...page, textEdits: page.textEdits.filter((edit) => edit.id !== textEditId) }
+        : page
+    ),
   };
 }
 
