@@ -21,34 +21,43 @@ function resolveFontFamily(fontName?: string): string {
     return '"Courier New", Courier, monospace';
   }
 
-  if (normalized.includes("arial") || normalized.includes("helvetica") || normalized.includes("sans")) {
-    return 'Arial, Helvetica, sans-serif';
+  if (
+    normalized.includes("arial") ||
+    normalized.includes("helvetica") ||
+    normalized.includes("sans")
+  ) {
+    return "Arial, Helvetica, sans-serif";
   }
 
   if (normalized.includes("calibri")) {
-    return 'Calibri, Arial, sans-serif';
+    return "Calibri, Arial, sans-serif";
   }
 
   if (normalized.includes("cambria")) {
     return 'Cambria, "Times New Roman", serif';
   }
 
-  return 'Arial, Helvetica, sans-serif';
+  return "Arial, Helvetica, sans-serif";
 }
 
 function isTextItem(item: unknown): item is PdfJsTextItem {
-  return typeof item === "object"
-    && item !== null
-    && "str" in item
-    && "transform" in item
-    && Array.isArray((item as { transform: unknown }).transform);
+  return (
+    typeof item === "object" &&
+    item !== null &&
+    "str" in item &&
+    "transform" in item &&
+    Array.isArray((item as { transform: unknown }).transform)
+  );
 }
 
 function buildTargetId(pageNumber: number, itemIndex: number): string {
   return `page-${pageNumber}-text-${itemIndex}`;
 }
 
-export function normalizeTextItemsToTargets(items: unknown[], pageNumber: number): ExistingTextTarget[] {
+export function normalizeTextItemsToTargets(
+  items: unknown[],
+  pageNumber: number
+): ExistingTextTarget[] {
   return items.flatMap((item, itemIndex) => {
     if (!isTextItem(item)) {
       return [];
@@ -69,18 +78,20 @@ export function normalizeTextItemsToTargets(items: unknown[], pageNumber: number
     const boxHeight = Math.max(fontSize, item.height || fontSize);
     const descent = Math.max(1, boxHeight * 0.2);
 
-    return [{
-      id: buildTargetId(pageNumber, itemIndex),
-      text,
-      fontFamily: resolveFontFamily(item.fontName),
-      x: e,
-      y: f - descent,
-      width: Math.max(1, item.width),
-      height: boxHeight,
-      baselineY: f,
-      fontSize,
-      confidence: item.dir && item.dir !== "ltr" ? "approximate" : "high",
-    } satisfies ExistingTextTarget];
+    return [
+      {
+        id: buildTargetId(pageNumber, itemIndex),
+        text,
+        fontFamily: resolveFontFamily(item.fontName),
+        x: e,
+        y: f - descent,
+        width: Math.max(1, item.width),
+        height: boxHeight,
+        baselineY: f,
+        fontSize,
+        confidence: item.dir && item.dir !== "ltr" ? "approximate" : "high",
+      } satisfies ExistingTextTarget,
+    ];
   });
 }
 
@@ -90,5 +101,6 @@ export async function extractPageTextTargets(
 ): Promise<ExistingTextTarget[]> {
   const page = await pdf.getPage(pageNumber);
   const textContent = await page.getTextContent();
+  console.log(`Extracted text content for page ${pageNumber}:`, textContent);
   return normalizeTextItemsToTargets(textContent.items, pageNumber);
 }
