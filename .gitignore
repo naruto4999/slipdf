@@ -15,3 +15,38 @@ postgres-data
 redis-data
 media
 tmp
+
+# TypeScript
+*.tsbuildinfo
+
+# Python packaging/build artifacts
+*.egg-info/
+build/
+dist/
+*.whl
+
+# Test / coverage artifacts
+.coverage
+coverage.xml
+playwright-report/
+test-results/
+blob-report/
+
+# Local databases / runtime files
+*.sqlite3
+*.db
+*.log
+*.pid
+celerybeat-schedule*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Deployment/local tool state
+.vercel/
+
+# Local scratch files
+prompt*.txt
